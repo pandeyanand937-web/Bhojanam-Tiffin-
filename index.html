@@ -1,103 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-function postOpenLink(rawUrl){
-  if(typeof rawUrl!=='string'||!rawUrl)return false;
-  try{
-    var u=new URL(rawUrl,document.baseURI);
-    if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
-    window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
-    return true;
-  }catch(e){return false;}
-}
-var nativeOpen=window.open;
-window.open=function(url){
-  if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
-  return nativeOpen.apply(window,arguments);
-};
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null){
-    if(postOpenLink(a.href))event.preventDefault();
-    return;
-  }
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
+<html lang="en" class="scroll-smooth"><head>
   <script>
 window.addEventListener('click', function(e) {
-  var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+  var node = e.target && e.target.nodeType === 1 ? e.target : (e.target ? e.target.parentElement : null);
+  var el = node && node.closest ? node.closest('a, button') : null;
   if (!el) return;
   var txt = (el.textContent || '').toLowerCase();
   var href = (el.getAttribute('href') || '').toLowerCase();
@@ -107,19 +13,24 @@ window.addEventListener('click', function(e) {
   e.preventDefault();
   e.stopImmediatePropagation();
 
-  var msg = 'Hi Bhojanam Tiffin Services, I want to order a tiffin.';
-  var form = el.closest('form');
-  var isOrderForm = !!form || txt.indexOf('send on whatsapp') !== -1;
+  var box = el.closest('form');
+  if (!box && txt.indexOf('send') !== -1) {
+    var p = el;
+    while (p && p !== document.body) {
+      if (p.querySelector && p.querySelector('select')) { box = p; break; }
+      p = p.parentElement;
+    }
+  }
 
-  if (isOrderForm) {
-    var box = form || document;
-    var inputs = box.querySelectorAll('input[type="text"], input:not([type]), textarea');
+  var msg = 'Hi Bhojanam Tiffin Services, I want to order a tiffin.';
+  if (box) {
+    var inputs = box.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea');
     var selects = box.querySelectorAll('select');
     var name = inputs[0] ? inputs[0].value.trim() : '';
     var addr = inputs[1] ? inputs[1].value.trim() : '';
     var notes = inputs[2] ? inputs[2].value.trim() : '';
-    var plan = selects[0] ? (selects[0].options[selects[0].selectedIndex] ? selects[0].options[selects[0].selectedIndex].text : selects[0].value) : '';
-    var slot = selects[1] ? (selects[1].options[selects[1].selectedIndex] ? selects[1].options[selects[1].selectedIndex].text : selects[1].value) : '';
+    var plan = selects[0] && selects[0].selectedIndex >= 0 ? selects[0].options[selects[0].selectedIndex].text.trim() : '';
+    var slot = selects[1] && selects[1].selectedIndex >= 0 ? selects[1].options[selects[1].selectedIndex].text.trim() : '';
 
     var lines = ['Hi Bhojanam Tiffin Services, I want to order a tiffin:'];
     if (name) lines.push('Name: ' + name);
@@ -133,46 +44,7 @@ window.addEventListener('click', function(e) {
   window.location.assign('https://api.whatsapp.com/send?phone=919277462776&text=' + encodeURIComponent(msg));
 }, true);
 </script>
-  <script>
-window.addEventListener('click', function(e) {
-  var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
-  if (!el) return;
-  var txt = (el.textContent || '').toLowerCase();
-  var href = el.getAttribute('href') || '';
-  var oc = el.getAttribute('onclick') || '';
-  if (txt.indexOf('whatsapp') === -1 && href.toLowerCase().indexOf('wa.me') === -1 && href.toLowerCase().indexOf('whatsapp') === -1 && oc.toLowerCase().indexOf('whatsapp') === -1) return;
 
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  var msg = '';
-  var m = href.match(/[?&]text=([^&]+)/i);
-  if (m && m[1]) {
-    msg = decodeURIComponent(m[1].replace(/\+/g, ' '));
-  }
-  if (!msg) {
-    var p = el;
-    for (var i = 0; i < 5 && p; i++) {
-      var t = ((p.innerText || '') + ' ' + oc).toLowerCase();
-      var has85 = t.indexOf('₹85') !== -1 || t.indexOf('30-day') !== -1 || t.indexOf('30 day') !== -1;
-      var has90 = t.indexOf('₹90') !== -1 || t.indexOf('7-day') !== -1 || t.indexOf('7 day') !== -1;
-      var has95 = t.indexOf('₹95') !== -1 || t.indexOf('regular') !== -1;
-      var count = (has85 ? 1 : 0) + (has90 ? 1 : 0) + (has95 ? 1 : 0);
-      if (count === 1) {
-        if (has85) msg = 'Hi Bhojanam Tiffin Services, I want to order the 30-Day Monthly Plan (₹85/tiffin).';
-        else if (has90) msg = 'Hi Bhojanam Tiffin Services, I want to order the 7-Day Weekly Plan (₹90/tiffin).';
-        else if (has95) msg = 'Hi Bhojanam Tiffin Services, I want to order the Regular Tiffin Plan (₹95/tiffin).';
-        break;
-      }
-      if (count > 1) break;
-      p = p.parentElement;
-    }
-  }
-  if (!msg) msg = 'Hi Bhojanam Tiffin Services, I want to order a tiffin.';
-  window.location.assign('https://api.whatsapp.com/send?phone=919277462776&text=' + encodeURIComponent(msg));
-}, true);
-</script>
-})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
