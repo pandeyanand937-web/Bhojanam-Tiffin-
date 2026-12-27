@@ -95,6 +95,45 @@ document.addEventListener('click',function(event){
   var targetEl=findHashTarget(hash);
   if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
 });
+  <script>
+window.addEventListener('click', function(e) {
+  var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+  if (!el) return;
+  var txt = (el.textContent || '').toLowerCase();
+  var href = el.getAttribute('href') || '';
+  var oc = el.getAttribute('onclick') || '';
+  if (txt.indexOf('whatsapp') === -1 && href.toLowerCase().indexOf('wa.me') === -1 && href.toLowerCase().indexOf('whatsapp') === -1 && oc.toLowerCase().indexOf('whatsapp') === -1) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  var msg = '';
+  var m = href.match(/[?&]text=([^&]+)/i);
+  if (m && m[1]) {
+    msg = decodeURIComponent(m[1].replace(/\+/g, ' '));
+  }
+  if (!msg) {
+    var p = el;
+    for (var i = 0; i < 5 && p; i++) {
+      var t = ((p.innerText || '') + ' ' + oc).toLowerCase();
+      var has85 = t.indexOf('₹85') !== -1 || t.indexOf('30-day') !== -1 || t.indexOf('30 day') !== -1;
+      var has90 = t.indexOf('₹90') !== -1 || t.indexOf('7-day') !== -1 || t.indexOf('7 day') !== -1;
+      var has95 = t.indexOf('₹95') !== -1 || t.indexOf('regular') !== -1;
+      var count = (has85 ? 1 : 0) + (has90 ? 1 : 0) + (has95 ? 1 : 0);
+      if (count === 1) {
+        if (has85) msg = 'Hi Bhojanam Tiffin Services, I want to order the 30-Day Monthly Plan (₹85/tiffin).';
+        else if (has90) msg = 'Hi Bhojanam Tiffin Services, I want to order the 7-Day Weekly Plan (₹90/tiffin).';
+        else if (has95) msg = 'Hi Bhojanam Tiffin Services, I want to order the Regular Tiffin Plan (₹95/tiffin).';
+        break;
+      }
+      if (count > 1) break;
+      p = p.parentElement;
+    }
+  }
+  if (!msg) msg = 'Hi Bhojanam Tiffin Services, I want to order a tiffin.';
+  window.location.assign('https://api.whatsapp.com/send?phone=919277462776&text=' + encodeURIComponent(msg));
+}, true);
+</script>
 })();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
