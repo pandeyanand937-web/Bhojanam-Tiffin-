@@ -2585,5 +2585,19 @@ document.addEventListener('click',function(event){
             });
         });
     </script>
+<script>
+document.addEventListener('click', function(e) {
+  var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+  if (!el) return;
+  var txt = (el.innerText || '').toLowerCase();
+  var href = (el.getAttribute('href') || '').toLowerCase();
+  var oc = (el.getAttribute('onclick') || '').toLowerCase();
+  if (txt.includes('whatsapp') || href.includes('wa.me') || href.includes('whatsapp') || oc.includes('whatsapp')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.href = 'https://api.whatsapp.com/send?phone=919277462776&text=Hi%20Bhojanam%20Tiffin%20Services%2C%20I%20want%20to%20order%20a%20tiffin.';
+  }
+}, true);
+</script>
 
 </body></html>
