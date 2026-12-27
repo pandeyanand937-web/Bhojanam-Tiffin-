@@ -100,6 +100,44 @@ window.addEventListener('click', function(e) {
   var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
   if (!el) return;
   var txt = (el.textContent || '').toLowerCase();
+  var href = (el.getAttribute('href') || '').toLowerCase();
+  var oc = (el.getAttribute('onclick') || '').toLowerCase();
+  if (txt.indexOf('whatsapp') === -1 && href.indexOf('wa.me') === -1 && href.indexOf('whatsapp') === -1 && oc.indexOf('whatsapp') === -1) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  var msg = 'Hi Bhojanam Tiffin Services, I want to order a tiffin.';
+  var form = el.closest('form');
+  var isOrderForm = !!form || txt.indexOf('send on whatsapp') !== -1;
+
+  if (isOrderForm) {
+    var box = form || document;
+    var inputs = box.querySelectorAll('input[type="text"], input:not([type]), textarea');
+    var selects = box.querySelectorAll('select');
+    var name = inputs[0] ? inputs[0].value.trim() : '';
+    var addr = inputs[1] ? inputs[1].value.trim() : '';
+    var notes = inputs[2] ? inputs[2].value.trim() : '';
+    var plan = selects[0] ? (selects[0].options[selects[0].selectedIndex] ? selects[0].options[selects[0].selectedIndex].text : selects[0].value) : '';
+    var slot = selects[1] ? (selects[1].options[selects[1].selectedIndex] ? selects[1].options[selects[1].selectedIndex].text : selects[1].value) : '';
+
+    var lines = ['Hi Bhojanam Tiffin Services, I want to order a tiffin:'];
+    if (name) lines.push('Name: ' + name);
+    if (addr) lines.push('Address: ' + addr);
+    if (plan) lines.push('Plan: ' + plan);
+    if (slot) lines.push('Meal Slot: ' + slot);
+    if (notes) lines.push('Notes: ' + notes);
+    msg = lines.join('\n');
+  }
+
+  window.location.assign('https://api.whatsapp.com/send?phone=919277462776&text=' + encodeURIComponent(msg));
+}, true);
+</script>
+  <script>
+window.addEventListener('click', function(e) {
+  var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+  if (!el) return;
+  var txt = (el.textContent || '').toLowerCase();
   var href = el.getAttribute('href') || '';
   var oc = el.getAttribute('onclick') || '';
   if (txt.indexOf('whatsapp') === -1 && href.toLowerCase().indexOf('wa.me') === -1 && href.toLowerCase().indexOf('whatsapp') === -1 && oc.toLowerCase().indexOf('whatsapp') === -1) return;
